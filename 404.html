@@ -12,7 +12,7 @@
 (function () {
   var ok = false, dito = false, u = navigator.userAgent, ios = /iPhone|iPad|iPod/.test(u), v = (u.match(ios ? /OS (\d+[_.]\d+)/ : /Chrome\/(\d+)/) || [])[1] || "";
   var eu = (ios ? "iPhone " : /Android/.test(u) ? "Android, Chrome " : "Navegador ") + v.replace("_", ".");
-  window.__abriu = function () { ok = true; };
+  window.__abriu = function () { ok = true; if (document.readyState === "complete") setTimeout(sai, 600); else window.addEventListener("load", function () { setTimeout(sai, 600); }); };
   window.__falha = function (code, detail) {
     var casa = (location.pathname.match(/^\/m\/([\w-]+)/) || [])[1]; if (!casa) return;
     try { var x = new XMLHttpRequest(); x.open("POST", "/api/menu/" + casa + "/falhas"); x.setRequestHeader("content-type", "application/json"); x.send(JSON.stringify({ visit: "v" + String(Math.random()).slice(2, 14) + "0000", code: code, device: eu, detail: String(detail || "").slice(0, 200) })); } catch (e) { /* sem internet */ }
@@ -24,12 +24,15 @@
     if (/Instagram|Barcelona/.test(u)) return (/Barcelona/.test(u) ? "barcelona" : "instagram") + "://extbrowser/?url=" + encodeURIComponent(url);
     return "x-safari-" + url;
   };
-  if (dentro && !location.hash && location.protocol === "https:") try {
-    if (!sessionStorage.getItem("menuar:fora")) {
-      sessionStorage.setItem("menuar:fora", "1"); var alvo = window.__fora(location.href);
+  // Espera o cardápio aparecer: tentar antes pode interromper o carregamento em alguns aplicativos.
+  var sair = dentro && (!location.hash || /^#\/m\//.test(location.hash)) && location.protocol === "https:", aqui = location.href.split("#")[0];
+  function sai() {
+    if (!sair) return; sair = false;
+    try {
+      if (sessionStorage.getItem("menuar:fora")) return; sessionStorage.setItem("menuar:fora", "1"); var alvo = window.__fora(aqui);
       if (/^(instagram|barcelona):/.test(alvo)) { var t = document.createElement("meta"); t.httpEquiv = "refresh"; t.content = "0;url=" + alvo; document.head.appendChild(t); } else location.href = alvo;
-    }
-  } catch (e) { /* o aplicativo não deixou: segue na página, com o botão */ }
+    } catch (e) { /* o aplicativo não deixou: segue na página, com o botão */ }
+  }
   function diz(titulo, texto, code, detail) {
     var r = document.getElementById("root"); if (ok || dito || !r) return; dito = true;
     r.innerHTML = '<div role="alert" style="max-width:420px;margin:0 auto;padding:56px 24px;font:17px/1.5 system-ui,Arial,sans-serif;color:#141414;text-align:center"><p style="font-size:24px;font-weight:600;line-height:1.25;margin:0 0 12px"></p><p style="margin:0 0 24px"></p><button style="min-height:48px;padding:0 24px;border:0;border-radius:8px;background:#c8131b;color:#fff;font-size:17px;font-weight:600">Tentar de novo</button><p style="margin:24px 0 0;font-size:13px;color:#5c5c5c"></p></div>';
