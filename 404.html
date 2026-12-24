@@ -5,8 +5,46 @@
 <meta name="claude:search" content="Prévia do cardápio digital 3D nas cores da Takeat: livro que vira a página, lista, pratos reais escaneados para girar em 3D, mesa com vários pratos, sacola com observações, IA do restaurante e tela da cozinha. Os pedidos ficam só nesta tela.">
 <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
 <link rel="icon" href="./icon.svg" type="image/svg+xml">
-  <script type="module" src="./assets/index-ByAhqxTw.js"></script>
-  <link rel="stylesheet" href="./assets/index-Cydy7tvW.css">
+  <script type="module" src="./assets/index-CWdgSwdB.js"></script>
+  <link rel="stylesheet" href="./assets/index-CsUvddQr.css">
 </head>
-<body><div id="root"></div></body>
+<body><script>/* Roda antes do app, em qualquer navegador. Se o app não abrir, diz o motivo na tela em vez de deixar a página em branco. */
+(function () {
+  var ok = false, dito = false, u = navigator.userAgent, ios = /iPhone|iPad|iPod/.test(u), v = (u.match(ios ? /OS (\d+[_.]\d+)/ : /Chrome\/(\d+)/) || [])[1] || "";
+  var eu = (ios ? "iPhone " : /Android/.test(u) ? "Android, Chrome " : "Navegador ") + v.replace("_", ".");
+  window.__abriu = function () { ok = true; };
+  window.__falha = function (code, detail) {
+    var casa = (location.pathname.match(/^\/m\/([\w-]+)/) || [])[1]; if (!casa) return;
+    try { var x = new XMLHttpRequest(); x.open("POST", "/api/menu/" + casa + "/falhas"); x.setRequestHeader("content-type", "application/json"); x.send(JSON.stringify({ visit: "v" + String(Math.random()).slice(2, 14) + "0000", code: code, device: eu, detail: String(detail || "").slice(0, 200) })); } catch (e) { /* sem internet */ }
+  };
+  // Dentro do Instagram, WhatsApp e parecidos a câmera 3D não funciona. Tenta passar para o Chrome ou o Safari uma vez, sem toque. Se o aplicativo não deixar, a tela mostra o botão.
+  var dentro = /Instagram|Barcelona|FBAN|FBAV|FB_IAB|musical_ly|BytedanceWebview|TikTok|WhatsApp|LinkedInApp|Twitter|Snapchat|Line\//.test(u) || /; wv\)/.test(u) || (ios && !/Safari\//.test(u));
+  window.__fora = function (url) {
+    if (/Android/.test(u)) return "intent://" + url.replace(/^https?:\/\//, "").split("#")[0] + "#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=" + encodeURIComponent(url) + ";end;";
+    if (/Instagram|Barcelona/.test(u)) return (/Barcelona/.test(u) ? "barcelona" : "instagram") + "://extbrowser/?url=" + encodeURIComponent(url);
+    return "x-safari-" + url;
+  };
+  if (dentro && !location.hash && location.protocol === "https:") try {
+    if (!sessionStorage.getItem("menuar:fora")) {
+      sessionStorage.setItem("menuar:fora", "1"); var alvo = window.__fora(location.href);
+      if (/^(instagram|barcelona):/.test(alvo)) { var t = document.createElement("meta"); t.httpEquiv = "refresh"; t.content = "0;url=" + alvo; document.head.appendChild(t); } else location.href = alvo;
+    }
+  } catch (e) { /* o aplicativo não deixou: segue na página, com o botão */ }
+  function diz(titulo, texto, code, detail) {
+    var r = document.getElementById("root"); if (ok || dito || !r) return; dito = true;
+    r.innerHTML = '<div role="alert" style="max-width:420px;margin:0 auto;padding:56px 24px;font:17px/1.5 system-ui,Arial,sans-serif;color:#141414;text-align:center"><p style="font-size:24px;font-weight:600;line-height:1.25;margin:0 0 12px"></p><p style="margin:0 0 24px"></p><button style="min-height:48px;padding:0 24px;border:0;border-radius:8px;background:#c8131b;color:#fff;font-size:17px;font-weight:600">Tentar de novo</button><p style="margin:24px 0 0;font-size:13px;color:#5c5c5c"></p></div>';
+    var p = r.getElementsByTagName("p"); p[0].textContent = titulo; p[1].textContent = texto; p[2].textContent = "Aparelho: " + eu + ". Código: " + code + (detail ? ". " + String(detail).slice(0, 120) : "") + ".";
+    r.getElementsByTagName("button")[0].onclick = function () { location.reload(); };
+    if (code === "pagina") window.__falha("pagina", detail);
+  }
+  var velho = ios ? "Vá em Ajustes, Geral, Atualização de Software. Depois abra o cardápio de novo no Safari." : "Atualize o Chrome na Play Store e abra o cardápio de novo. Se não houver atualização, use outro aparelho.";
+  window.addEventListener("error", function (e) {
+    var t = e.target || {}; if (ok) return;
+    if (t.tagName === "SCRIPT" || t.tagName === "LINK") return diz("Sem internet", "O cardápio não terminou de carregar. Confira o Wi-Fi ou os dados do celular e tente de novo.", "internet");
+    if (e.message) setTimeout(function () { diz("O cardápio não abriu neste navegador", velho, "pagina", e.message); }, 1500);
+  }, true);
+  if (!("noModule" in document.createElement("script"))) setTimeout(function () { diz("Este navegador é antigo demais", velho, "pagina", "sem módulos"); }, 50);
+  setTimeout(function () { diz("O cardápio está demorando", "A internet parece lenta. Espere mais um pouco, ou use o Wi-Fi do restaurante e tente de novo.", "lenta"); }, 30000);
+})();
+</script><div id="root"></div></body>
 </html>
